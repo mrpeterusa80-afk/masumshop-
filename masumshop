@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masum Shop – Online Store Bangladesh</title>
+<meta name="description" content="Masum Shop – Buy electronics, fashion, and more online in Bangladesh.">
+<style>
+body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f4f4f4; }
+header { background:#ff6600; color:white; padding:15px; text-align:center; position:sticky; top:0; z-index:100;}
+header h1 { margin:0; }
+button { background:#ff6600; color:white; border:none; padding:10px; width:100%; border-radius:5px; margin-top:5px; }
+.container { padding:10px; }
+.product { background:white; padding:10px; margin-bottom:10px; border-radius:5px; }
+.product img { width:100%; border-radius:5px; }
+#cart, #admin { display:none; background:white; padding:10px; border-radius:5px; margin-top:10px; }
+.cart-item { border-bottom:1px solid #ccc; padding:5px 0; }
+input, textarea { width:100%; padding:5px; margin:5px 0; border-radius:5px; border:1px solid #ccc; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Masum Shop</h1>
+  <button onclick="toggleCart()">🛒 Cart (<span id="cart-count">0</span>)</button>
+  <button onclick="toggleAdmin()">⚙️ Admin</button>
+</header>
+
+<div class="container" id="product-list"></div>
+
+<div class="container" id="cart">
+  <h2>Your Cart</h2>
+  <div id="cart-items"></div>
+  <p>Total: $<span id="cart-total">0</span></p>
+  <button onclick="checkout()">Checkout</button>
+</div>
+
+<div class="container" id="admin">
+  <h2>Admin Panel</h2>
+  <h3>Add Product</h3>
+  <input type="text" id="admin-name" placeholder="Product Name">
+  <input type="number" id="admin-price" placeholder="Price">
+  <input type="text" id="admin-img" placeholder="Image URL">
+  <button onclick="addProduct()">Add Product</button>
+  <h3>Existing Products</h3>
+  <div id="admin-products"></div>
+</div>
+
+<script>
+// Products array
+let products = [
+  {id:1, name:"Example Product 1", price:10, img:"https://via.placeholder.com/300x200?text=Product+1"},
+  {id:2, name:"Example Product 2", price:15, img:"https://via.placeholder.com/300x200?text=Product+2"}
+];
+
+// Cart array
+let cart = [];
+
+// Load products
+function loadProducts() {
+  const list = document.getElementById('product-list');
+  list.innerHTML = '';
+  products.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'product';
+    div.innerHTML = `
+      <img src="${p.img}" alt="${p.name}">
+      <h3>${p.name}</h3>
+      <p>Price: $${p.price}</p>
+      <button onclick="addToCart(${p.id})">Add to Cart</button>
+    `;
+    list.appendChild(div);
+  });
+  loadAdminProducts();
+}
+
+// Cart functions
+function addToCart(id) {
+  const product = products.find(p=>p.id===id);
+  const existing = cart.find(c=>c.id===id);
+  if(existing) existing.qty++;
+  else cart.push({...product, qty:1});
+  updateCart();
+}
+
+function updateCart() {
+  const cartDiv = document.getElementById('cart-items');
+  cartDiv.innerHTML = '';
+  let total = 0;
+  cart.forEach(item => {
+    total += item.price * item.qty;
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `${item.name} x ${item.qty} - $${item.price*item.qty} <button onclick="removeFromCart(${item.id})">❌</button>`;
+    cartDiv.appendChild(div);
+  });
+  document.getElementById('cart-total').innerText = total;
+  document.getElementById('cart-count').innerText = cart.reduce((a,b)=>a+b.qty,0);
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c=>c.id!==id);
+  updateCart();
+}
+
+function toggleCart() {
+  const cartDiv = document.getElementById('cart');
+  cartDiv.style.display = cartDiv.style.display==='none'?'block':'none';
+}
+
+function checkout() {
+  if(cart.length===0){ alert("Cart is empty!"); return;}
+  let total = cart.reduce((a,b)=>a+b.price*b.qty,0);
+  alert(`Checkout placeholder\nTotal: $${total}\nPayment via bKash/Nagad coming soon!`);
+  cart = [];
+  updateCart();
+}
+
+// Admin functions
+function toggleAdmin() {
+  const adminDiv = document.getElementById('admin');
+  adminDiv.style.display = adminDiv.style.display==='none'?'block':'none';
+}
+
+function addProduct() {
+  const name = document.getElementById('admin-name').value;
+  const price = parseFloat(document.getElementById('admin-price').value);
+  const img = document.getElementById('admin-img').value || 'https://via.placeholder.com/300x200';
+  if(!name || !price){ alert("Enter name and price"); return;}
+  const id = products.length?products[products.length-1].id+1:1;
+  products.push({id,name,price,img});
+  document.getElementById('admin-name').value='';
+  document.getElementById('admin-price').value='';
+  document.getElementById('admin-img').value='';
+  loadProducts();
+}
+
+function loadAdminProducts() {
+  const adminDiv = document.getElementById('admin-products');
+  adminDiv.innerHTML = '';
+  products.forEach(p=>{
+    const div = document.createElement('div');
+    div.style.borderBottom='1px solid #ccc'; div.style.padding='5px 0';
+    div.innerHTML = `${p.name} - $${p.price} <button onclick="deleteProduct(${p.id})">❌</button>`;
+    adminDiv.appendChild(div);
+  });
+}
+
+function deleteProduct(id){
+  products = products.filter(p=>p.id!==id);
+  loadProducts();
+}
+
+// Initialize
+loadProducts();
+</script>
+
+</body>
+</html>
